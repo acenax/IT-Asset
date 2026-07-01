@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รายการทรัพย์สิน | ระบบจัดการทรัพย์สิน IT</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<div id="layoutRoot"></div>
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer" style="z-index:1080"></div>
+
+<template id="pageTemplate">
+  <!-- ============= Filter bar ============= -->
+  <div class="card-panel p-3 mb-3">
+    <div class="filter-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" class="form-control" id="fSearch" placeholder="ค้นหารหัส, ชื่อทรัพย์สิน, ผู้ใช้งาน, Serial...">
+      </div>
+      <select class="form-select" id="fCategory" style="max-width:190px">
+        <option value="">ทุกหมวดหมู่</option>
+      </select>
+      <select class="form-select" id="fStatus" style="max-width:170px">
+        <option value="">ทุกสถานะ</option>
+      </select>
+      <button class="btn btn-accent d-flex align-items-center gap-1" id="btnAdd">
+        <i class="bi bi-plus-lg"></i> เพิ่มทรัพย์สิน
+      </button>
+    </div>
+  </div>
+
+  <!-- ============= Table ============= -->
+  <div class="card-panel">
+    <div class="table-wrap">
+      <table class="asset-table">
+        <thead>
+          <tr>
+            <th>รหัสทรัพย์สิน</th>
+            <th>ชื่อทรัพย์สิน / หมวดหมู่</th>
+            <th>สถานะ</th>
+            <th>ผู้ใช้งาน (User)</th>
+            <th>วันที่ซื้อ</th>
+            <th>วันที่ใช้</th>
+            <th>Remark</th>
+            <th style="width:90px"></th>
+          </tr>
+        </thead>
+        <tbody id="assetTableBody"></tbody>
+      </table>
+    </div>
+    <div id="tableEmptyState"></div>
+    <div class="d-flex align-items-center justify-content-between p-3" id="paginationBar" style="border-top:1px solid var(--border)">
+      <span class="small text-muted" id="paginationInfo"></span>
+      <div class="d-flex gap-2" id="paginationButtons"></div>
+    </div>
+  </div>
+</template>
+
+<!-- ============= Modal: เพิ่ม/แก้ไขทรัพย์สิน ============= -->
+<div class="modal fade" id="assetModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="assetModalTitle">เพิ่มทรัพย์สินใหม่</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="assetForm">
+        <div class="modal-body">
+          <input type="hidden" id="fId">
+
+          <div class="section-label">ข้อมูลพื้นฐาน</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">รหัสทรัพย์สิน *</label>
+              <input type="text" class="form-control font-mono" id="fAssetCode" required placeholder="เช่น AP-EQ-0001">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">ชื่อทรัพย์สิน *</label>
+              <input type="text" class="form-control" id="fAssetName" required placeholder="เช่น Notebook Dell Latitude 5420">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">หมวดหมู่ *</label>
+              <select class="form-select" id="fFormCategory" required></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">สถานะ *</label>
+              <select class="form-select" id="fFormStatus" required></select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">ยี่ห้อ (Brand)</label>
+              <input type="text" class="form-control" id="fBrand">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">รุ่น (Model)</label>
+              <input type="text" class="form-control" id="fModel">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Serial Number</label>
+              <input type="text" class="form-control font-mono" id="fSerial">
+            </div>
+          </div>
+
+          <div class="section-label">การจัดซื้อ / การใช้งาน</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">วันที่ซื้อ</label>
+              <input type="date" class="form-control" id="fPurchaseDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">วันที่เริ่มใช้งาน</label>
+              <input type="date" class="form-control" id="fUsageDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">ราคาซื้อ (บาท)</label>
+              <input type="number" step="0.01" min="0" class="form-control" id="fPrice">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">ผู้ขาย / ร้านค้า (Vendor)</label>
+              <input type="text" class="form-control" id="fVendor">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">วันหมดประกัน</label>
+              <input type="date" class="form-control" id="fWarranty">
+            </div>
+          </div>
+
+          <div class="section-label">ผู้ใช้งาน / สถานที่</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">User (ผู้ใช้งาน)</label>
+              <input type="text" class="form-control" id="fUserName" placeholder="ชื่อพนักงานผู้ครอบครองทรัพย์สิน">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">แผนก</label>
+              <select class="form-select" id="fDepartment"><option value="">- ไม่ระบุ -</option></select>
+            </div>
+            <div class="col-md-12">
+              <label class="form-label small fw-semibold">สถานที่ตั้ง / ห้อง</label>
+              <input type="text" class="form-control" id="fLocation" placeholder="เช่น ชั้น 3 ห้อง IT">
+            </div>
+          </div>
+
+          <div class="section-label">Software License (กรอกกรณีเป็นซอฟต์แวร์ลิขสิทธิ์)</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">License Key</label>
+              <input type="text" class="form-control font-mono" id="fLicenseKey">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">วันหมดอายุ License</label>
+              <input type="date" class="form-control" id="fLicenseExpire">
+            </div>
+          </div>
+
+          <div class="section-label">Remark</div>
+          <textarea class="form-control" id="fRemark" rows="2" placeholder="หมายเหตุเพิ่มเติม เช่น บริจาค, ขายแล้ว, ห้องสตูดิโอใช้"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+          <button type="submit" class="btn btn-accent" id="btnSaveAsset">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============= Modal: รายละเอียด / ประวัติ ============= -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">รายละเอียดทรัพย์สิน</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============= Modal: ยืนยันการลบ ============= -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-body text-center p-4">
+        <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size:38px"></i>
+        <h6 class="fw-bold mt-3">ยืนยันการลบทรัพย์สินนี้?</h6>
+        <p class="text-muted small mb-4" id="deleteAssetName"></p>
+        <div class="d-flex justify-content-center gap-2">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+          <button class="btn btn-danger" id="btnConfirmDelete">ลบทรัพย์สิน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/assets.js"></script>
+</body>
+</html>

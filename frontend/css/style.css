@@ -1,0 +1,304 @@
+/* ============================================================
+   style.css — IT Asset Management System
+   ดีไซน์: Sidebar เข้ม + เนื้อหาสว่าง, โทนสี Slate/Teal
+   ฟอนต์: Sarabun (เนื้อหาไทย) + JetBrains Mono (รหัสทรัพย์สิน)
+   ============================================================ */
+
+:root {
+  /* --- สีหลักของระบบ (Design Tokens) --- */
+  --sidebar-bg: #0f1b2b;
+  --sidebar-bg-hover: #16283e;
+  --sidebar-text: #93a4bd;
+  --sidebar-text-active: #ffffff;
+  --accent: #0e9394;
+  --accent-dark: #0b7576;
+  --accent-light: #e6f7f7;
+
+  --bg-page: #f4f6f9;
+  --bg-card: #ffffff;
+  --border: #e4e8ee;
+  --text-primary: #1a2333;
+  --text-secondary: #6b7686;
+  --text-muted: #9aa4b2;
+
+  /* --- สีสถานะ (ตามข้อกำหนด) --- */
+  --status-active: #16a34a;      /* เขียว: ใช้งานอยู่ */
+  --status-active-bg: #eafbf1;
+  --status-available: #ca8a04;   /* เหลือง: ว่าง */
+  --status-available-bg: #fef9e7;
+  --status-repair: #ea580c;      /* ส้ม: ซ่อม */
+  --status-repair-bg: #fff1e8;
+  --status-damaged: #dc2626;     /* แดง: ชำรุด/สูญหาย */
+  --status-damaged-bg: #fdeceb;
+  --status-disposed: #6b7280;    /* เทา: ตัดจำหน่าย */
+  --status-disposed-bg: #f1f2f4;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 4px 16px rgba(16, 24, 40, 0.08);
+  --sidebar-width: 248px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Sarabun', 'Segoe UI', sans-serif;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono { font-family: 'JetBrains Mono', 'Sarabun', monospace; }
+
+a { text-decoration: none; color: inherit; }
+
+/* ============================================================
+   Layout: Sidebar + Main
+   ============================================================ */
+.app-shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 1030;
+  transition: transform 0.25s ease;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.sidebar-brand .logo-mark {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), #17c3c4);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 16px;
+  flex-shrink: 0;
+}
+.sidebar-brand .brand-text { line-height: 1.25; overflow: hidden; }
+.sidebar-brand .brand-text strong { color: #fff; font-size: 14.5px; display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.sidebar-brand .brand-text span { font-size: 11.5px; color: var(--sidebar-text); }
+
+.sidebar-nav { padding: 14px 12px; flex: 1; overflow-y: auto; }
+.sidebar-nav .nav-section-label {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+  color: #5c6c85; padding: 14px 12px 6px;
+}
+.sidebar-nav .nav-link {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  color: var(--sidebar-text); font-size: 14.5px; font-weight: 500;
+  margin-bottom: 2px; cursor: pointer;
+}
+.sidebar-nav .nav-link i { font-size: 17px; width: 20px; text-align: center; }
+.sidebar-nav .nav-link:hover { background: var(--sidebar-bg-hover); color: #fff; }
+.sidebar-nav .nav-link.active {
+  background: rgba(14, 147, 148, 0.18);
+  color: #fff;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.sidebar-footer {
+  padding: 14px 20px; border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 11.5px; color: #5c6c85;
+}
+
+.main-content { margin-left: var(--sidebar-width); flex: 1; min-width: 0; padding-bottom: 40px; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 28px; background: var(--bg-card); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 1020;
+}
+.topbar h1 { font-size: 19px; font-weight: 700; margin: 0; }
+.topbar .topbar-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+.sidebar-toggle-btn { display: none; background: none; border: none; font-size: 22px; color: var(--text-primary); }
+
+.page-body { padding: 24px 28px; }
+
+/* ============================================================
+   Card
+   ============================================================ */
+.card-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ============================================================
+   Dashboard: Stat cards
+   ============================================================ */
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+}
+.stat-card .stat-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin-bottom: 6px; }
+.stat-card .stat-value { font-size: 28px; font-weight: 700; line-height: 1.1; }
+.stat-card .stat-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.stat-card .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+/* ============================================================
+   Status Badge — สีตามสถานะที่กำหนด
+   ============================================================ */
+.status-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 11px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; white-space: nowrap;
+}
+.status-badge .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+.status-active     { color: var(--status-active);    background: var(--status-active-bg); }
+.status-active .dot { background: var(--status-active); }
+.status-available     { color: var(--status-available);    background: var(--status-available-bg); }
+.status-available .dot { background: var(--status-available); }
+.status-repair     { color: var(--status-repair);    background: var(--status-repair-bg); }
+.status-repair .dot { background: var(--status-repair); }
+.status-damaged     { color: var(--status-damaged);    background: var(--status-damaged-bg); }
+.status-damaged .dot { background: var(--status-damaged); }
+.status-disposed     { color: var(--status-disposed);    background: var(--status-disposed-bg); }
+.status-disposed .dot { background: var(--status-disposed); }
+
+/* แถบสีซ้ายของแถวตาราง ตามสถานะ (มองปราดเดียวรู้เลย) */
+.status-strip { width: 4px; border-radius: 4px; display: inline-block; height: 28px; vertical-align: middle; margin-right: 10px; }
+
+/* ============================================================
+   Asset code chip (มองคล้ายป้ายทรัพย์สิน)
+   ============================================================ */
+.asset-code-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(14,147,148,0.18);
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   Category icon bubble
+   ============================================================ */
+.category-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: var(--bg-page); border: 1px solid var(--border);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent-dark); font-size: 15px; flex-shrink: 0;
+}
+
+/* ============================================================
+   Table
+   ============================================================ */
+.table-wrap { overflow-x: auto; }
+.asset-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 900px; }
+.asset-table thead th {
+  text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--text-secondary); font-weight: 600; padding: 12px 16px;
+  border-bottom: 1px solid var(--border); background: #fafbfc;
+  white-space: nowrap;
+}
+.asset-table tbody td { padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+.asset-table tbody tr:hover { background: #fafcfd; }
+.asset-table tbody tr:last-child td { border-bottom: none; }
+.asset-name-primary { font-weight: 600; color: var(--text-primary); }
+.asset-name-secondary { font-size: 12.5px; color: var(--text-muted); }
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn-accent {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.btn-accent:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+.btn-outline-accent { border-color: var(--accent); color: var(--accent-dark); }
+.btn-outline-accent:hover { background: var(--accent); color: #fff; }
+.btn-icon-sm { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; }
+
+/* ============================================================
+   Filters bar
+   ============================================================ */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.filter-bar .form-select, .filter-bar .form-control { font-size: 14px; }
+.search-box { position: relative; min-width: 240px; flex: 1; }
+.search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+.search-box input { padding-left: 36px; }
+
+/* ============================================================
+   Remark highlight (สอดคล้องกับไฟล์ Excel เดิม เช่น "ขายแล้ว")
+   ============================================================ */
+.remark-flag {
+  font-size: 12px; padding: 2px 8px; border-radius: 5px; font-weight: 600; display: inline-block;
+}
+.remark-flag.sold, .remark-flag.donated { background: #eafbf1; color: #16a34a; }
+.remark-flag.note { background: #f1f2f4; color: #6b7686; }
+
+/* ============================================================
+   Empty state
+   ============================================================ */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+.empty-state i { font-size: 42px; color: var(--text-muted); margin-bottom: 12px; display: block; }
+
+/* ============================================================
+   Login page (optional simple auth)
+   ============================================================ */
+.login-wrap {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #0f1b2b 0%, #16283e 55%, #0e9394 160%);
+}
+.login-card { width: 380px; background: #fff; border-radius: var(--radius-lg); padding: 34px; box-shadow: var(--shadow-md); }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 991px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+  .sidebar-toggle-btn { display: inline-flex; }
+  .page-body { padding: 18px 16px; }
+  .topbar { padding: 14px 16px; }
+}
+
+@media (max-width: 576px) {
+  .stat-card .stat-value { font-size: 22px; }
+  .topbar h1 { font-size: 16px; }
+}
+
+.sidebar-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1025;
+}
+.sidebar-overlay.show { display: block; }
+
+/* Modal header ให้เข้ากับธีม */
+.modal-header { border-bottom: 1px solid var(--border); }
+.modal-title { font-weight: 700; font-size: 17px; }
+.section-label {
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--text-muted); margin: 18px 0 10px;
+}
+.section-label:first-child { margin-top: 0; }
+
+.badge-count { background: var(--bg-page); color: var(--text-secondary); border-radius: 999px; padding: 1px 8px; font-size: 11.5px; font-weight: 600; }

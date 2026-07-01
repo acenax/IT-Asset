@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | ระบบจัดการทรัพย์สิน IT</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<div id="layoutRoot"></div>
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer" style="z-index:1080"></div>
+
+<template id="pageTemplate">
+  <!-- ============= STAT CARDS ============= -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">ทรัพย์สินทั้งหมด</div>
+          <div class="stat-value" id="statTotal">-</div>
+          <div class="stat-sub">รายการในระบบ</div>
+        </div>
+        <div class="stat-icon" style="background:var(--accent-light); color:var(--accent-dark)"><i class="bi bi-hdd-stack-fill"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">ใช้งานอยู่</div>
+          <div class="stat-value" id="statActive" style="color:var(--status-active)">-</div>
+          <div class="stat-sub">สถานะปกติ</div>
+        </div>
+        <div class="stat-icon" style="background:var(--status-active-bg); color:var(--status-active)"><i class="bi bi-check-circle-fill"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">ซ่อม / ชำรุด</div>
+          <div class="stat-value" id="statIssue" style="color:var(--status-repair)">-</div>
+          <div class="stat-sub">ต้องติดตาม</div>
+        </div>
+        <div class="stat-icon" style="background:var(--status-repair-bg); color:var(--status-repair)"><i class="bi bi-tools"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">มูลค่ารวม (บาท)</div>
+          <div class="stat-value" id="statValue" style="font-size:22px">-</div>
+          <div class="stat-sub">ราคาซื้อสะสม</div>
+        </div>
+        <div class="stat-icon" style="background:#eef2ff; color:#4f46e5"><i class="bi bi-cash-stack"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- ============= สัดส่วนตามสถานะ ============= -->
+    <div class="col-lg-5">
+      <div class="card-panel p-3 p-md-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="fw-bold mb-0">สัดส่วนตามสถานะ</h6>
+        </div>
+        <canvas id="statusChart" height="200"></canvas>
+        <div class="mt-3 d-flex flex-column gap-2" id="statusLegend"></div>
+      </div>
+    </div>
+
+    <!-- ============= จำนวนตามหมวดหมู่ ============= -->
+    <div class="col-lg-7">
+      <div class="card-panel p-3 p-md-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0">จำนวนทรัพย์สินตามหมวดหมู่</h6>
+        </div>
+        <canvas id="categoryChart" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <!-- ============= รายการล่าสุด ============= -->
+    <div class="col-lg-7">
+      <div class="card-panel p-3 p-md-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0">รายการที่เพิ่มล่าสุด</h6>
+          <a href="assets.html" class="small fw-semibold" style="color:var(--accent-dark)">ดูทั้งหมด <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div id="recentList" class="d-flex flex-column gap-1"></div>
+      </div>
+    </div>
+
+    <!-- ============= แจ้งเตือนประกันใกล้หมดอายุ ============= -->
+    <div class="col-lg-5">
+      <div class="card-panel p-3 p-md-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0"><i class="bi bi-shield-exclamation text-warning"></i> ประกันใกล้หมดอายุ (60 วัน)</h6>
+        </div>
+        <div id="warrantyList" class="d-flex flex-column gap-2"></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
